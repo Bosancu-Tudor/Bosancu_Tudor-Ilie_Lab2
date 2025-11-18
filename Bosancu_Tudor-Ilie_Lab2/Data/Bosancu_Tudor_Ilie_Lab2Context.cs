@@ -17,6 +17,7 @@ namespace Bosancu_Tudor_Ilie_Lab2.Data
         public DbSet<Bosancu_Tudor_Ilie_Lab2.Models.Book> Book { get; set; } = default!;
         public DbSet<Bosancu_Tudor_Ilie_Lab2.Models.Publisher> Publisher { get; set; } = default!;
         public DbSet<Author> Author { get; set; } = default!;
+        public DbSet<Bosancu_Tudor_Ilie_Lab2.Models.Category> Category { get; set; } = default!;
 
     }
 }
