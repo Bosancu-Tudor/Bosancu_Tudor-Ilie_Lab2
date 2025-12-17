@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using Bosancu_Tudor_Ilie_Lab2.Data;
 using Bosancu_Tudor_Ilie_Lab2.Models;
+using Bosancu_Tudor_Ilie_Lab2.Models.ViewModels;
+
 
 namespace Bosancu_Tudor_Ilie_Lab2.Pages.Categories
 {
@@ -19,11 +21,30 @@ namespace Bosancu_Tudor_Ilie_Lab2.Pages.Categories
             _context = context;
         }
 
-        public IList<Category> Category { get;set; } = default!;
+        public CategoryIndexData CategoryData { get; set; } = default!;
+        public int CategoryID { get; set; }
 
-        public async Task OnGetAsync()
+
+        public async Task OnGetAsync(int? id)
         {
-            Category = await _context.Category.ToListAsync();
+            CategoryData = new CategoryIndexData();
+
+            CategoryData.Categories = await _context.Category
+                .Include(c => c.BookCategories)
+                    .ThenInclude(bc => bc.Book)
+                        .ThenInclude(b => b.Author)
+                .OrderBy(c => c.CategoryName)
+                .ToListAsync();
+
+            if (id != null)
+            {
+                CategoryID = id.Value;
+                Category category = CategoryData.Categories
+                    .Single(c => c.ID == id.Value);
+
+                CategoryData.Books = category.BookCategories
+                    .Select(bc => bc.Book);
+            }
         }
     }
 }

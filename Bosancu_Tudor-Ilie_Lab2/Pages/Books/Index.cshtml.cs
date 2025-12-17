@@ -1,54 +1,63 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using Bosancu_Tudor_Ilie_Lab2.Data;
 using Bosancu_Tudor_Ilie_Lab2.Models;
+using Bosancu_Tudor_Ilie_Lab2.Models.ViewModels;
 
 namespace Bosancu_Tudor_Ilie_Lab2.Pages.Books
 {
     public class IndexModel : PageModel
     {
-        private readonly Bosancu_Tudor_Ilie_Lab2.Data.Bosancu_Tudor_Ilie_Lab2Context _context;
+        private readonly Bosancu_Tudor_Ilie_Lab2Context _context;
 
-        public IndexModel(Bosancu_Tudor_Ilie_Lab2.Data.Bosancu_Tudor_Ilie_Lab2Context context)
+        public IndexModel(Bosancu_Tudor_Ilie_Lab2Context context)
         {
             _context = context;
         }
 
-        public IList<Book> Book { get; set; } = default!;
+        public BookIndexData BookD { get; set; } = new BookIndexData();
 
+        public string TitleSort { get; set; }
+        public string AuthorSort { get; set; }
+        public string CurrentFilter { get; set; }
 
-        public BookData BookD { get; set; }
-        public int BookID { get; set; }
-        public int CategoryID { get; set; }
-        public async Task OnGetAsync(int? id, int? categoryID)
+        public async Task OnGetAsync(string sortOrder, string searchString)
         {
-            BookD = new BookData();
+            // sort parameters
+            TitleSort = String.IsNullOrEmpty(sortOrder) ? "title_desc" : "";
+            AuthorSort = sortOrder == "Author" ? "author_desc" : "Author";
 
-            BookD.Books = await _context.Book
-                .Include(b => b.Publisher)
+            CurrentFilter = searchString;
+
+            IQueryable<Book> booksIQ = _context.Book
                 .Include(b => b.Author)
+                .Include(b => b.Publisher)
                 .Include(b => b.BookCategories)
-                .ThenInclude(b => b.Category)
-                .AsNoTracking()
-                .OrderBy(b => b.Name)
-                .ToListAsync();
+                    .ThenInclude(bc => bc.Category);
 
-            // Convertim în listă
-            Book = BookD.Books.ToList();
-
-            // Logica de selecție (se execută DOAR dacă s-a dat clic pe o carte)
-            if (id != null)
+            // SEARCH
+            if (!String.IsNullOrEmpty(searchString))
             {
-                BookID = id.Value;
-                Book book = BookD.Books.Where(i => i.ID == id.Value).Single();
-                BookD.Categories = book.BookCategories.Select(s => s.Category);
+                booksIQ = booksIQ.Where(b =>
+                    b.Name.Contains(searchString) ||
+                    (b.Author != null &&
+                     (b.Author.FirstName + " " + b.Author.LastName).Contains(searchString))
+                );
             }
-        
-    }
+
+            // SORT
+            booksIQ = sortOrder switch
+            {
+                "title_desc" => booksIQ.OrderByDescending(b => b.Name),
+                "Author" => booksIQ.OrderBy(b => b.Author.LastName).ThenBy(b => b.Author.FirstName),
+                "author_desc" => booksIQ.OrderByDescending(b => b.Author.LastName).ThenByDescending(b => b.Author.FirstName),
+                _ => booksIQ.OrderBy(b => b.Name),
+            };
+
+            BookD.Books = await booksIQ.AsNoTracking().ToListAsync();
+        }
     }
 }

@@ -14,23 +14,52 @@
     <thead>
         <tr>
             <th>
-                @Html.DisplayNameFor(model => model.Category[0].CategoryName)
+            <th>Category</th>
+
             </th>
             <th></th>
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model.Category) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.CategoryName)
-            </td>
-            <td>
-                <a asp-page="./Edit" asp-route-id="@item.ID">Edit</a> |
-                <a asp-page="./Details" asp-route-id="@item.ID">Details</a> |
-                <a asp-page="./Delete" asp-route-id="@item.ID">Delete</a>
-            </td>
-        </tr>
+@foreach (var item in Model.CategoryData.Categories)
+{
+    string selectedRow = "";
+    if (item.ID == Model.CategoryID) { selectedRow = "table-success"; }
+
+            <tr class="@selectedRow">
+                <td>
+                    <a asp-page="./Index" asp-route-id="@item.ID">@item.CategoryName</a>
+                </td>
+                <td>
+                    <a asp-page="./Edit" asp-route-id="@item.ID">Edit</a> |
+                    <a asp-page="./Details" asp-route-id="@item.ID">Details</a> |
+                    <a asp-page="./Delete" asp-route-id="@item.ID">Delete</a>
+                </td>
+            </tr>
 }
-    </tbody>
-</table>
+@if (Model.CategoryData.Books != null)
+{
+            <h3>Books in selected category</h3>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var b in Model.CategoryData.Books)
+                    {
+                        <tr>
+                            <td>@b.Name</td>
+                            <td>@b.Author.FullName</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <p>
+                <a asp-page="./Index">Back to full list</a>
+            </p>
+}

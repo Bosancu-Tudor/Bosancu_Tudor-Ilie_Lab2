@@ -10,53 +10,61 @@
 <p>
     <a asp-page="Create">Create New</a>
 </p>
+
+<form asp-page="./Index" method="get">
+    <div class="form-actions no-color">
+        <p>
+            Find by Book Title / Author Name:
+            <input type="text" name="SearchString" value="@Model.CurrentFilter" />
+            <input type="submit" value="Search" class="btn btn-primary" /> |
+            <a asp-page="./Index">Back to full List</a>
+        </p>
+    </div>
+</form>
+
 <table class="table">
     <thead>
         <tr>
             <th>
-                @Html.DisplayNameFor(model => model.Book[0].Name)
+                <a asp-page="./Index"
+                   asp-route-sortOrder="@Model.TitleSort"
+                   asp-route-currentFilter="@Model.CurrentFilter">
+                    @Html.DisplayNameFor(model => model.BookD.Books.FirstOrDefault().Name)
+                </a>
             </th>
+            <th>Author</th>
+            <th>@Html.DisplayNameFor(model => model.BookD.Books.FirstOrDefault().Price)</th>
+            <th>@Html.DisplayNameFor(model => model.BookD.Books.FirstOrDefault().PublishingDate)</th>
+
             <th>
-                Author </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Book[0].Price)
+                <a asp-page="./Index"
+                   asp-route-sortOrder="@Model.AuthorSort"
+                   asp-route-currentFilter="@Model.CurrentFilter">
+                    Author
+                </a>
             </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Book[0].PublishingDate)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Book[0].Publisher.PublisherName)
-            </th>
-            <th>
-                BookCategories
-            </th>
-            <th></th> </tr>
+
+            <th>@Html.DisplayNameFor(model => model.BookD.Books.FirstOrDefault().Publisher.PublisherName)</th>
+            <th>BookCategories</th>
+            <th></th>
+        </tr>
     </thead>
+
     <tbody>
-    @foreach (var item in Model.Book)
+    @foreach (var item in Model.BookD.Books)
     {
         <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Name)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Author.FullName)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Price)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.PublishingDate)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Publisher.PublisherName)
-            </td>
-            
+            <td>@Html.DisplayFor(modelItem => item.Name)</td>
+            <td>@Html.DisplayFor(modelItem => item.Author.FullName)</td>
+            <td>@Html.DisplayFor(modelItem => item.Price)</td>
+            <td>@Html.DisplayFor(modelItem => item.PublishingDate)</td>
+            <td>@Html.DisplayFor(modelItem => item.Publisher.PublisherName)</td>
+
             <td>
                 @{
-                    foreach (var category in item.BookCategories)
+                    foreach (var bc in item.BookCategories)
                     {
-                        @category.Category.ID @: @category.Category.CategoryName <br />
+                        @bc.Category.ID @: @bc.Category.CategoryName <br />
                     }
                 }
             </td>
@@ -68,5 +76,5 @@
             </td>
         </tr>
     }
-</tbody>
+    </tbody>
 </table>
