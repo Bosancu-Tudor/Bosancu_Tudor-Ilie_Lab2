@@ -3,9 +3,22 @@ using Microsoft.EntityFrameworkCore;
 using Bosancu_Tudor_Ilie_Lab2.Data;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdminPolicy",
+        policy => policy.RequireRole("Admin"));
+});
+
 
 // Add services to the container.
-builder.Services.AddRazorPages();
+builder.Services.AddRazorPages(options =>
+{
+    options.Conventions.AuthorizeFolder("/Books");
+    options.Conventions.AllowAnonymousToPage("/Books/Index");
+    options.Conventions.AllowAnonymousToPage("/Books/Details");
+    options.Conventions.AuthorizeFolder("/Members", "AdminPolicy");
+});
+
 
 // DbContext pentru aplica?ia ta (Books, Publishers, Members etc.)
 builder.Services.AddDbContext<Bosancu_Tudor_Ilie_Lab2Context>(options =>
@@ -24,8 +37,10 @@ builder.Services.AddDbContext<LibraryIdentityContext>(options =>
 // Identity (O SINGUR? DAT?!)
 builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 {
-    options.SignIn.RequireConfirmedAccount = false;
+    options.SignIn.RequireConfirmedAccount = true;
+    
 })
+    .AddRoles<IdentityRole>()
 .AddEntityFrameworkStores<LibraryIdentityContext>();
 
 var app = builder.Build();
